@@ -1,4 +1,308 @@
-  // Register external sw.js for true offline caching
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>RMC General Services | Operations & Profit Tracker</title>
+  <link id="manifest-placeholder" rel="manifest" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input: #0b1120;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      line-height: 1.4;
+    }
+    .container { max-width: 820px; margin: 0 auto; }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 4px 0; color: var(--accent); }
+    .badge {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge.ready { border-color: var(--green); color: var(--green); }
+    .sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--card);
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .kpi span { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .kpi strong { font-size: 1.25rem; color: var(--green); }
+    .kpi strong.neutral { color: var(--text); }
+
+    .panel {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Smart Paste & Presets */
+    .smart-box {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+    .smart-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .smart-row textarea {
+      flex: 1;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      resize: vertical;
+      min-height: 44px;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .presets-label { font-size: 0.72rem; color: var(--muted); margin-right: 2px; }
+    .chip {
+      background: #273549;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip:active { transform: scale(0.98); }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    input, select {
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+    .full { grid-column: 1 / -1; }
+
+    .btn-row {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button.secondary { background: #334155; color: var(--text); }
+    button.danger { background: transparent; color: var(--red); border: 1px solid #7f1d1d; padding: 4px 8px; font-size: 0.75rem; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 560px;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; background: #172033; }
+    .empty { text-align: center; color: var(--muted); padding: 20px; }
+    .toast {
+      font-size: 0.78rem;
+      color: var(--green);
+      margin-top: 6px;
+      min-height: 1.1em;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header-row">
+    <h1>RMC General Services, LLC</h1>
+    <span id="pwaStatus" class="badge">Checking Offline Cache...</span>
+  </div>
+  <div class="sub">2020 Transit 350 AWD • Dispatch & Net Margin Tracker ($0.22/mi vehicle reserve)</div>
+
+  <div class="grid">
+    <div class="kpi"><span>Gross Revenue</span><strong id="kGross" class="neutral">$0.00</strong></div>
+    <div class="kpi"><span>Net Profit (After Reserve)</span><strong id="kNet">$0.00</strong></div>
+    <div class="kpi"><span>Total Miles</span><strong id="kMiles" class="neutral">0.0</strong></div>
+    <div class="kpi"><span>Avg Gross $/Mile</span><strong id="kRpm">$0.00</strong></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">
+      <span>Log Dispatch or Service Job</span>
+    </div>
+
+    <div class="smart-box">
+      <div class="smart-row">
+        <textarea id="pasteInput" placeholder="Paste Curri/Roadie/Frayt text OR shorthand (e.g. Curri Danbury to SWF $165 68mi 2hr)"></textarea>
+        <button type="button" onclick="parseSmartPaste()">Auto-Fill</button>
+      </div>
+      <div class="presets">
+        <span class="presets-label">Presets:</span>
+        <button type="button" class="chip" onclick="applyPreset('Overnight Route', 'Overnight Bread Route (CT/NY)', 155, 72, 0, 4)">Overnight Route</button>
+        <button type="button" class="chip" onclick="applyPreset('Dryer Vent Cleaning', 'Dryer Vent Cleaning — Standard', 145, 18, 5, 1.25)">Dryer Vent ($145)</button>
+        <button type="button" class="chip" onclick="applyPreset('Dryer Vent Cleaning', 'Dryer Vent + Roof/Rigid Upgrade', 225, 24, 18, 1.75)">Vent + Upgrade ($225)</button>
+        <button type="button" class="chip" onclick="applyPreset('Freight (Curri/Frayt/Roadie)', 'Stewart Airport (SWF) TWIC Load', 165, 68, 0, 2)">SWF TWIC Run</button>
+      </div>
+      <div id="parseStatus" class="toast"></div>
+    </div>
+
+    <form id="logForm">
+      <label>Date
+        <input type="date" id="date" required />
+      </label>
+      <label>Business Stream
+        <select id="stream">
+          <option value="Freight (Curri/Frayt/Roadie)">Freight (Curri/Frayt/Roadie)</option>
+          <option value="Dryer Vent Cleaning">Dryer Vent Cleaning</option>
+          <option value="Overnight Route">Overnight Route</option>
+        </select>
+      </label>
+      <label class="full">Route / Client Note
+        <input type="text" id="note" placeholder="e.g., Danbury -> Stewart Airport TWIC load" required />
+      </label>
+      <label>Gross Payout ($)
+        <input type="number" step="0.01" id="gross" required />
+      </label>
+      <label>Total Miles (Loaded + DH)
+        <input type="number" step="0.1" id="miles" required />
+      </label>
+      <label>Direct Costs / Parts ($)
+        <input type="number" step="0.01" id="cost" value="0" />
+      </label>
+      <label>Hours Worked
+        <input type="number" step="0.25" id="hours" value="1" required />
+      </label>
+      <div class="btn-row">
+        <button type="submit">Add Entry</button>
+        <button type="button" class="secondary" onclick="exportCSV()">Export CSV</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Stream</th>
+          <th>Route / Job</th>
+          <th>Miles</th>
+          <th>Net Profit</th>
+          <th>$/Hr</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // 1. Inline Web App Manifest for Home Screen Installation
+  const manifestData = {
+    name: "RMC General Services Tracker",
+    short_name: "RMC Tracker",
+    start_url: "./",
+    display: "standalone",
+    background_color: "#0f172a",
+    theme_color: "#0f172a",
+    icons: [{
+      src: "data:image/svg+xml;base64," + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f172a"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="64" fill="#38bdf8">RMC</text></svg>'),
+      sizes: "192x192",
+      type: "image/svg+xml"
+    }]
+  };
+  const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+  document.getElementById('manifest-placeholder').setAttribute('href', URL.createObjectURL(manifestBlob));
+
+  // 2. Register External sw.js for Offline Caching
   const statusEl = document.getElementById('pwaStatus');
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js')
@@ -7,7 +311,148 @@
         statusEl.classList.add('ready');
       })
       .catch(() => {
-        statusEl.textContent = 'Offline Cache Failed';
+        statusEl.textContent = 'Host on HTTPS for Offline';
       });
+  } else {
+    statusEl.textContent = 'SW Not Supported';
   }
-  
+
+  // 3. Smart Paste & Presets
+  function setStatus(msg) {
+    const el = document.getElementById('parseStatus');
+    el.textContent = msg;
+    setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 4000);
+  }
+
+  function applyPreset(stream, note, gross, miles, cost, hours) {
+    document.getElementById('stream').value = stream;
+    document.getElementById('note').value = note;
+    document.getElementById('gross').value = gross;
+    document.getElementById('miles').value = miles;
+    document.getElementById('cost').value = cost;
+    document.getElementById('hours').value = hours;
+    setStatus(`Loaded preset: ${note}`);
+  }
+
+  function parseSmartPaste() {
+    const raw = document.getElementById('pasteInput').value.trim();
+    if (!raw) {
+      setStatus('Paste load text or shorthand first.');
+      return;
+    }
+
+    const lower = raw.toLowerCase();
+    // Detect stream
+    if (lower.includes('vent') || lower.includes('dryer') || lower.includes('hoa') || lower.includes('clean')) {
+      document.getElementById('stream').value = 'Dryer Vent Cleaning';
+    } else if (lower.includes('bread') || lower.includes('overnight')) {
+      document.getElementById('stream').value = 'Overnight Route';
+    } else {
+      document.getElementById('stream').value = 'Freight (Curri/Frayt/Roadie)';
+    }
+
+    // Extract dollar payout (e.g. $165 or $165.50)
+    const moneyMatch = raw.match(/\$\s*(\d+(?:\.\d{1,2})?)/);
+    if (moneyMatch) document.getElementById('gross').value = parseFloat(moneyMatch[1]);
+
+    // Extract miles (e.g. 68mi, 68 mi, 68 miles)
+    const milesMatch = raw.match(/(\d+(?:\.\d+)?)\s*(?:mi|miles)\b/i);
+    if (milesMatch) document.getElementById('miles').value = parseFloat(milesMatch[1]);
+
+    // Extract hours (e.g. 2hr, 1.5 hrs, 2 hours)
+    const hoursMatch = raw.match(/(\d+(?:\.\d+)?)\s*(?:hr|hrs|hour|hours)\b/i);
+    if (hoursMatch) document.getElementById('hours').value = parseFloat(hoursMatch[1]);
+
+    // Clean note text
+    const cleanNote = raw.replace(/\s+/g, ' ').slice(0, 90);
+    document.getElementById('note').value = cleanNote;
+    setStatus('Auto-filled form — review and tap Add Entry.');
+  }
+
+  // 4. Tracker & Ledger Logic
+  const RESERVE_PER_MILE = 0.22;
+  let logs = JSON.parse(localStorage.getItem('rmc_logs') || '[]');
+  document.getElementById('date').valueAsDate = new Date();
+
+  function render() {
+    const tbody = document.getElementById('rows');
+    tbody.innerHTML = '';
+    let tGross = 0, tNet = 0, tMiles = 0;
+
+    if (logs.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">No entries logged yet. Use Smart Paste, a Preset, or the form above.</td></tr>';
+    } else {
+      logs.slice().reverse().forEach((item, revIdx) => {
+        const realIdx = logs.length - 1 - revIdx;
+        const reserve = item.miles * RESERVE_PER_MILE;
+        const net = item.gross - item.cost - reserve;
+        const hr = item.hours > 0 ? net / item.hours : net;
+        tGross += item.gross;
+        tNet += net;
+        tMiles += item.miles;
+
+        tbody.innerHTML += `<tr>
+          <td>${item.date}</td>
+          <td>${item.stream}</td>
+          <td>${item.note}</td>
+          <td>${item.miles}</td>
+          <td>$${net.toFixed(2)}</td>
+          <td>$${hr.toFixed(2)}</td>
+          <td><button type="button" class="danger" onclick="deleteEntry(${realIdx})">✕</button></td>
+        </tr>`;
+      });
+    }
+
+    document.getElementById('kGross').textContent = `$${tGross.toFixed(2)}`;
+    document.getElementById('kNet').textContent = `$${tNet.toFixed(2)}`;
+    document.getElementById('kMiles').textContent = tMiles.toFixed(1);
+    document.getElementById('kRpm').textContent = tMiles > 0 ? `$${(tGross / tMiles).toFixed(2)}` : '$0.00';
+  }
+
+  function deleteEntry(idx) {
+    logs.splice(idx, 1);
+    localStorage.setItem('rmc_logs', JSON.stringify(logs));
+    render();
+  }
+
+  document.getElementById('logForm').addEventListener('submit', e => {
+    e.preventDefault();
+    logs.push({
+      date: document.getElementById('date').value,
+      stream: document.getElementById('stream').value,
+      note: document.getElementById('note').value,
+      gross: parseFloat(document.getElementById('gross').value),
+      miles: parseFloat(document.getElementById('miles').value),
+      cost: parseFloat(document.getElementById('cost').value || 0),
+      hours: parseFloat(document.getElementById('hours').value || 1)
+    });
+    localStorage.setItem('rmc_logs', JSON.stringify(logs));
+    e.target.reset();
+    document.getElementById('pasteInput').value = '';
+    document.getElementById('date').valueAsDate = new Date();
+    setStatus('Saved to device!');
+    render();
+  });
+
+  function exportCSV() {
+    if (logs.length === 0) {
+      setStatus('Nothing to export yet.');
+      return;
+    }
+    const header = 'Date,Stream,Note,Gross,Miles,DirectCost,Hours,Reserve($0.22/mi),NetProfit\n';
+    const csv = header + logs.map(l => {
+      const res = (l.miles * RESERVE_PER_MILE).toFixed(2);
+      const net = (l.gross - l.cost - (l.miles * RESERVE_PER_MILE)).toFixed(2);
+      return `${l.date},"${l.stream.replace(/"/g, '""')}","${l.note.replace(/"/g, '""')}",${l.gross},${l.miles},${l.cost},${l.hours},${res},${net}`;
+    }).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `RMC_Operations_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  }
+
+  render();
+</script>
+</body>
+</html>
