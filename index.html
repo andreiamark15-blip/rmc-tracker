@@ -1,0 +1,13 @@
+  // Register external sw.js for true offline caching
+  const statusEl = document.getElementById('pwaStatus');
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => {
+        statusEl.textContent = 'Offline Ready';
+        statusEl.classList.add('ready');
+      })
+      .catch(() => {
+        statusEl.textContent = 'Offline Cache Failed';
+      });
+  }
+  
